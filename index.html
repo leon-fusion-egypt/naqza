@@ -247,7 +247,7 @@ h3{font-size:16px;font-weight:700}
     <div class="gap" style="margin-top:22px">
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#cash"/></svg><div><b style="font-size:14px">كاش</b><div class="xs">ادفع للكابتن بعد الرحلة</div></div></div><span class="xs">مفيش غير كاش في المعاينة</span></div>
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#helmet"/></svg><div><b style="font-size:14px">الكابتن بيوفرلك خوذة</b><div class="xs">خوذة معقّمة في كل رحلة</div></div></div></div>
-      <div class="card row sp" style="cursor:pointer" id="femBtn"><div class="row"><span style="font-size:20px">👩</span><div><b style="font-size:14px">كابتن بنت</b><div class="xs">رحلتك مع كابتن بنت بس</div></div></div><span class="badge" id="femState">لا</span></div>
+      <div class="card" id="rgBox"><b style="font-size:14px">أنا:</b><div class="xs" style="margin:2px 0 8px">الرحلة دايما مع كابتن من نفس النوع. اختيارك هنا مش بيتحقق منه.</div><div class="row" style="gap:8px"><button class="btn" id="rgM" style="flex:1">👨 راكب</button><button class="btn" id="rgF" style="flex:1">👩 راكبة</button></div></div>
       <div class="card row sp" style="cursor:pointer" id="policyBtn"><div class="row"><svg style="width:20px;height:20px;stroke:var(--t2);fill:none;stroke-width:2"><use href="#time"/></svg><div><b style="font-size:14px">سياسة الإلغاء</b></div></div><svg style="width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#back"/></svg></div>
     </div>
   </div>
@@ -525,15 +525,13 @@ $("#policyBtn").addEventListener("click",function(){
   dialog('<h3 style="margin-bottom:10px">سياسة الإلغاء</h3><div class="gap"><p class="sm">إلغاء مجاني قبل ما الكابتن يوصل مكان الركوب.</p><p class="sm">بعد وصول الكابتن، الإلغاء المتكرر بيأثر على تقييم الحساب.</p><p class="sm">لو الكابتن اتأخر أكتر من 5 دقايق عن الوقت المتوقع، تقدر تلغي بدون أي أثر.</p></div><button class="btn" style="margin-top:16px" data-close>تمام</button>');
 });
 
-$("#femBtn").addEventListener("click",function(){
-  state.fem=!state.fem;var s=$("#femState");s.textContent=state.fem?"مفعّل":"لا";s.className=state.fem?"badge y":"badge";
-  toast(state.fem?"هيتعيّن لك كابتن بنت بس":"أي كابتن متاح");
-});
+["M","F"].forEach(function(k){$("#rg"+k).addEventListener("click",function(){state.rg=k==="F"?"female":"male";["M","F"].forEach(function(q){$("#rg"+q).style.outline=(q===k)?"2px solid #FFC60A":"none"});toast(state.rg==="female"?"هيتعيّن لك كابتن بنت بس":"هيتعيّن لك كابتن ولد بس")})});
 /* ---------- request / search ---------- */
 var searchStart=0,searchT;
 $("#requestBtn").addEventListener("click",function(){
   var d=state.dest;if(!d){toast("اختار وجهتك الأول");return}
-  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:state.from,to:d.n,fare:d.fare,pref:state.fem?"female":""})}).catch(function(){})}catch(e){}
+  if(!state.rg){toast("اختار راكب أو راكبة الأول");return}
+  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:state.from,to:d.n,fare:d.fare,rg:state.rg})}).catch(function(){})}catch(e){}
   $("#searchTo").textContent=d.n;$("#searchFare").textContent=d.fare+" جنيه";
   show("s-search");searchStart=Date.now();clearInterval(searchT);
   searchT=setInterval(function(){
@@ -676,7 +674,4 @@ if(s){
 }
 
 })();
-
-</script>
-</body>
-</html>
+</script></body></html>
