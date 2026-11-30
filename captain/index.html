@@ -19,18 +19,19 @@ input{width:100%;background:var(--s1);border:1.5px solid var(--dv);border-radius
 <label>الاسم بالكامل</label><input id="n" autocomplete="name" placeholder="مثال: أحمد محمود">
 <label>رقم الموبايل</label><input id="p" type="tel" inputmode="numeric" dir="ltr" style="text-align:right" placeholder="01XXXXXXXXX">
 <label>رقم لوحة الموتوسيكل</label><input id="l" placeholder="مثال: أ ب ج 1234">
-<label>النوع</label><div style="display:flex;gap:10px"><button type="button" class="g on" data-g="male">كابتن</button><button type="button" class="g" data-g="female">كابتن بنت 👩</button></div>
+<label>النوع</label><div style="display:flex;gap:10px"><button type="button" class="g" data-g="male">كابتن</button><button type="button" class="g" data-g="female">كابتن بنت 👩</button></div>
 <div class="err" id="e"></div><button class="btn" id="b">إرسال الطلب</button>
 <div class="note">الطلب بيتحفظ عند إدارة نقزة. المستندات (رخصة، رخصة موتوسيكل، صورة شخصية، خوذة) هتتطلب في الخطوة الجاية بعد المراجعة.</div></div>
 <div id="d" class="ok" hidden><div class="c">✓</div><h1>وصل طلبك</h1><p>هنراجع بياناتك وهنتواصل معاك على الرقم اللي سجلته.</p></div>
 </div><script>
-var G="male";document.querySelectorAll(".g").forEach(function(x){x.onclick=function(){G=x.dataset.g;document.querySelectorAll(".g").forEach(function(y){y.classList.toggle("on",y===x)})}});
+var G="";document.querySelectorAll(".g").forEach(function(x){x.onclick=function(){G=x.dataset.g;document.querySelectorAll(".g").forEach(function(y){y.classList.toggle("on",y===x)})}});
 var API="https://script.google.com/macros/s/AKfycbwpUm5LfFyohMRfYw7gGiWC1KeOMo92HaGeJ4F5K-vSXcQLrEoG_YdwPZzt-AZVxwpXyA/exec";
 document.getElementById("b").onclick=function(){
  var n=document.getElementById("n").value.trim(),p=document.getElementById("p").value.trim(),l=document.getElementById("l").value.trim(),e=document.getElementById("e");
  if(n.length<3){e.textContent="اكتب الاسم بالكامل";return}
  if(!/^01[0-9]{9}$/.test(p.replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}))){e.textContent="رقم الموبايل لازم يبقى 11 رقم يبدأ بـ 01";return}
  if(l.length<3){e.textContent="اكتب رقم اللوحة";return}
+ if(!G){e.textContent="اختار كابتن ولا كابتن بنت";return}
  e.textContent="";var b=this;b.disabled=true;b.textContent="جاري الإرسال...";
  fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"captain",name:n,phone:p,plate:l,gender:G})}).then(function(r){return r.json()}).then(function(j){
   if(!j.ok)throw 0;document.getElementById("f").hidden=true;document.getElementById("d").hidden=false;
