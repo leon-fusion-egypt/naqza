@@ -211,6 +211,11 @@ var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){retu
 
 var API="https://script.google.com/macros/s/AKfycbwpUm5LfFyohMRfYw7gGiWC1KeOMo92HaGeJ4F5K-vSXcQLrEoG_YdwPZzt-AZVxwpXyA/exec";
 function getKey(){try{return localStorage.getItem("nq_k")||""}catch(e){return ""}}
+function openReview(c){if(document.getElementById("rvOv"))return;var o=document.createElement("div");o.id="rvOv";o.style.cssText="position:fixed;inset:0;background:#000c;z-index:98;display:flex;align-items:center;justify-content:center;padding:20px";
+  o.innerHTML='<div style="background:#18181a;border-radius:16px;padding:18px;max-width:340px;width:100%;color:#fff;text-align:right"><b>مراجعة مستندات '+c.name+'</b><div style="font-size:12px;opacity:.7;margin:6px 0 10px">راجع البطاقة والرخصة بنفسك الأول (برا النظام). اكتب تاريخ الانتهاء بس. مفيش رفع مستندات هنا.</div><label style="font-size:12px">انتهاء البطاقة</label><input id="rvId" type="date" style="width:100%;padding:10px;margin:4px 0 10px;border-radius:10px;background:#0B0B0C;color:#fff;border:1px solid #444"><label style="font-size:12px">انتهاء الرخصة</label><input id="rvLi" type="date" style="width:100%;padding:10px;margin:4px 0 10px;border-radius:10px;background:#0B0B0C;color:#fff;border:1px solid #444"><div id="rvEr" style="color:#ff6b6b;font-size:12px;min-height:16px"></div><div style="display:flex;gap:8px"><button id="rvOk" style="flex:1;padding:12px;border:0;border-radius:10px;background:#FFC60A;font-weight:700">اعتماد</button><button id="rvNo" style="flex:1;padding:12px;border:0;border-radius:10px;background:#333;color:#fff">إلغاء</button></div></div>';
+  document.body.appendChild(o);document.getElementById("rvNo").onclick=function(){o.remove()};
+  document.getElementById("rvOk").onclick=function(){var a=document.getElementById("rvId").value,l=document.getElementById("rvLi").value;if(!a||!l){document.getElementById("rvEr").textContent="اكتب التاريخين";return}
+    post({a:"review",id:c.id,idExp:a,licExp:l}).then(function(j){if(j&&j.ok){c.state="online";c.rating=5;o.remove();renderCaps();toast("اتوافق على "+c.name)}else document.getElementById("rvEr").textContent="مرفوض: "+((j&&j.err)==="docs_expired"?"مستند منتهي أو تاريخ غلط":((j&&j.err)||"خطأ"))})}}
 function askKey(){if(document.getElementById("kOv"))return;var o=document.createElement("div");o.id="kOv";o.style.cssText="position:fixed;inset:0;background:#0B0B0Cf2;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px";
   o.innerHTML='<div style="background:#18181a;border-radius:16px;padding:20px;max-width:340px;width:100%;color:#fff;font-family:inherit;text-align:right"><b>مفتاح المالك</b><div style="font-size:12px;opacity:.7;margin:6px 0 10px">مرة واحدة بس على الجهاز ده</div><input id="kIn" type="password" autocomplete="off" style="width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#0B0B0C;color:#fff"><button id="kBt" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#FFC60A;font-weight:700">دخول</button></div>';
   document.body.appendChild(o);document.getElementById("kBt").onclick=function(){var v=document.getElementById("kIn").value.trim();if(v){try{localStorage.setItem("nq_k",v)}catch(e){}o.remove();loadLive()}}}
@@ -341,14 +346,14 @@ function renderCaps(){
       '<div class="sub">'+(c.gender==="female"?"👩 كابتن بنت · ":"")+(c.trips?("★ "+c.rating+" · "+c.trips+" رحلة النهارده"):"كابتن جديد")+(c.docs==="missing"?" · ناقص: صورة الخوذة":" · المستندات كاملة")+'</div>'+
       '<div style="margin-top:6px">'+st+'</div></div>'+
       '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
-      (c.state==="pending"?'<button class="btn x" data-appr="'+caps.indexOf(c)+'">موافقة</button><button class="btn s x" data-rej="'+caps.indexOf(c)+'">رفض</button>':'<button class="btn s x" data-call="'+caps.indexOf(c)+'">تفاصيل</button>')+'</div>';
+      (c.state==="pending"?'<button class="btn x" data-appr="'+caps.indexOf(c)+'">موافقة</button><button class="btn s x" data-rej="'+caps.indexOf(c)+'">رفض</button>':(c.state==="busy"&&c.id?'<button class="btn x" data-rel="'+caps.indexOf(c)+'">تحرير الكابتن</button>':'<button class="btn s x" data-call="'+caps.indexOf(c)+'">تفاصيل</button>'))+'</div>';
     el.appendChild(d);
   });
   if(!list.length)el.innerHTML='<div class="empty">مفيش كباتن في القسم ده</div>';
   $("#capCount").textContent=caps.length+" كابتن";
   $$("[data-appr]").forEach(function(b){b.addEventListener("click",function(){
-    var c=caps[+b.getAttribute("data-appr")];if(!c.id){c.state="online";c.rating=5;renderCaps();return}var ie=window.prompt("تاريخ انتهاء البطاقة بعد مراجعتها (YYYY-MM-DD)"),le=ie&&window.prompt("تاريخ انتهاء الرخصة (YYYY-MM-DD)");if(!ie||!le)return;post({a:"review",id:c.id,idExp:ie.trim(),licExp:le.trim()}).then(function(j){if(j&&j.ok){c.state="online";c.rating=5;renderCaps();toast("اتوافق على "+c.name)}else toast("مرفوض: "+(j&&j.err))});
-  })});
+    var c=caps[+b.getAttribute("data-appr")];if(!c.id){c.state="online";c.rating=5;renderCaps();return}openReview(c);})});
+  $$("[data-rel]").forEach(function(b){b.addEventListener("click",function(){var c=caps[+b.getAttribute("data-rel")];post({a:"release",id:c.id}).then(function(j){if(j&&j.ok){c.state="online";renderCaps();toast("الكابتن بقى متاح")}else toast("مقدرتش أحرر الكابتن")})})});
   $$("[data-rej]").forEach(function(b){b.addEventListener("click",function(){
     var c=caps[+b.getAttribute("data-rej")];c.state="pending";toast("محتاج سبب للرفض —  بيتبعت للكابتن");
   })});
@@ -410,7 +415,7 @@ function loadLive(){
     if(!j||!j.ok)return;
     var lr=j.rides.map(function(x){var t=new Date(x.time),m=Math.max(0,Math.round((Date.now()-t)/60000));
       return {id:x.id,from:x.from||"—",to:x.to||"—",fare:x.fare||0,ago:"حقيقي · من "+m+" د",state:x.status==="طلب جديد"?"new":"assigned",cap:x.captain,pref:x.pref,vehicle:x.vehicle,live:true}});
-    var lc=j.captains.map(function(x){return {id:x.id,name:x.name,plate:x.plate||"—",rating:0,trips:0,state:x.status==="متاح"?"online":"pending",docs:"ok",gender:x.gender||"male",vehicle:x.vehicle}});
+    var lc=j.captains.map(function(x){return {id:x.id,name:x.name,plate:x.plate||"—",rating:0,trips:0,state:x.status==="متاح"?"online":(x.status==="مشغول"?"busy":"pending"),docs:"ok",gender:x.gender||"male",vehicle:x.vehicle}});
     reqs=lr.concat(demoReqs);caps=lc.concat(demoCaps);
     renderReqs();renderCaps();
     var el=document.getElementById("liveNote");if(el)el.textContent=lr.length+" طلب حقيقي · "+lc.length+" كابتن حقيقي";
