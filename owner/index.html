@@ -203,12 +203,13 @@ h3{font-size:14px;font-weight:700}
 </div></nav>
 </div>
 <div class="toast" id="toast"></div>
-
 <script>
 (function(){
 "use strict";
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 
+var API="https://script.google.com/macros/s/AKfycbwpUm5LfFyohMRfYw7gGiWC1KeOMo92HaGeJ4F5K-vSXcQLrEoG_YdwPZzt-AZVxwpXyA/exec";
+function post(b){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)}).catch(function(){})}
 var rides=[
   {cap:"أحمد",area:"ميدان التحرير ← محطة مترو المعادي",st:"في الرحلة",min:7,fare:74},
   {cap:"مصطفى",area:"المهندسين ← الزمالك",st:"رايح للعميل",min:2,fare:56},
@@ -303,6 +304,7 @@ function accept(i){
   var r=reqs[i];if(!r||r.state!=="new")return;
   var cap=caps.filter(function(c){return c.state==="online"})[0];
   r.state="assigned";r.cap=cap?cap.name:"أقرب كابتن";
+  if(r.id)post({a:"assign",id:r.id,captain:r.cap});
   if(cap){cap.state="busy";cap.trips+=1}
   rides.unshift({cap:r.cap,area:r.from+" ← "+r.to,st:"رايح للعميل",min:3,fare:r.fare});
   renderReqs();renderRides();renderCaps();
@@ -336,7 +338,7 @@ function renderCaps(){
   if(!list.length)el.innerHTML='<div class="empty">مفيش كباتن في القسم ده</div>';
   $("#capCount").textContent=caps.length+" كابتن";
   $$("[data-appr]").forEach(function(b){b.addEventListener("click",function(){
-    var c=caps[+b.getAttribute("data-appr")];c.state="online";c.rating=5;renderCaps();toast("اتوافق على "+c.name+" — بقى متاح");
+    var c=caps[+b.getAttribute("data-appr")];c.state="online";c.rating=5;if(c.id)post({a:"cstatus",id:c.id,status:"متاح"});renderCaps();toast("اتوافق على "+c.name+" — بقى متاح");
   })});
   $$("[data-rej]").forEach(function(b){b.addEventListener("click",function(){
     var c=caps[+b.getAttribute("data-rej")];c.state="pending";toast("محتاج سبب للرفض — في النسخة الكاملة بيتبعت للكابتن");
@@ -391,6 +393,21 @@ function tick(){
 setInterval(tick,10000);tick();
 
 renderRides();renderReqs();renderCaps();renderEarn();renderReps();
+/* live data from the free Google Sheet backend */
+var demoReqs=reqs.slice(),demoCaps=caps.slice();
+function loadLive(){
+  fetch(API+"?a=list").then(function(r){return r.json()}).then(function(j){
+    if(!j.ok)return;
+    var lr=j.rides.map(function(x){var t=new Date(x.time),m=Math.max(0,Math.round((Date.now()-t)/60000));
+      return {id:x.id,from:x.from||"—",to:x.to||"—",fare:x.fare||0,ago:"حقيقي · من "+m+" د",state:x.status==="طلب جديد"?"new":"assigned",cap:x.captain,live:true}});
+    var lc=j.captains.map(function(x){return {id:x.id,name:x.name,plate:x.plate||"—",rating:0,trips:0,state:x.status==="متاح"?"online":"pending",docs:"ok"}});
+    reqs=lr.concat(demoReqs);caps=lc.concat(demoCaps);
+    renderReqs();renderCaps();
+    var el=document.getElementById("liveNote");if(el)el.textContent=lr.length+" طلب حقيقي · "+lc.length+" كابتن حقيقي";
+  }).catch(function(){});
+}
+loadLive();setInterval(loadLive,20000);
+
 
 /* preview hook for screenshots */
 var qs=new URLSearchParams(location.search),s=qs.get("tab");
