@@ -139,7 +139,7 @@ h3{font-size:14px;font-weight:700}
     <button class="chip" data-f="all">الكل</button>
   </div>
   <div class="card" style="padding:4px 14px;margin-top:12px" id="reqList"></div>
-  <div class="note" style="margin-top:14px">في النسخة الكاملة: الطلب يتبعت تلقائي لأقرب كابتن، ولو محدش قبل في 40 ثانية يتحوّل للتاني أو يظهر هنا للتعيين اليدوي.</div>
+  <div class="note" style="margin-top:14px">غير متاح حاليا (مخطط): التحويل التلقائي بعد 40 ثانية. التعيين دلوقتي يدوي أو بزر «أقرب كابتن».</div>
 </section>
 
 <!-- CAPTAINS -->
@@ -209,7 +209,11 @@ h3{font-size:14px;font-weight:700}
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 
 var API="https://script.google.com/macros/s/AKfycbwpUm5LfFyohMRfYw7gGiWC1KeOMo92HaGeJ4F5K-vSXcQLrEoG_YdwPZzt-AZVxwpXyA/exec";
-function post(b){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)}).catch(function(){})}
+function getKey(){try{return localStorage.getItem("nq_k")||""}catch(e){return ""}}
+function askKey(){if(document.getElementById("kOv"))return;var o=document.createElement("div");o.id="kOv";o.style.cssText="position:fixed;inset:0;background:#0B0B0Cf2;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px";
+  o.innerHTML='<div style="background:#18181a;border-radius:16px;padding:20px;max-width:340px;width:100%;color:#fff;font-family:inherit;text-align:right"><b>مفتاح المالك</b><div style="font-size:12px;opacity:.7;margin:6px 0 10px">مرة واحدة بس على الجهاز ده</div><input id="kIn" type="password" autocomplete="off" style="width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#0B0B0C;color:#fff"><button id="kBt" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#FFC60A;font-weight:700">دخول</button></div>';
+  document.body.appendChild(o);document.getElementById("kBt").onclick=function(){var v=document.getElementById("kIn").value.trim();if(v){try{localStorage.setItem("nq_k",v)}catch(e){}o.remove();loadLive()}}}
+function post(b){b.k=getKey();return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j&&j.err==="unauthorized"){try{localStorage.removeItem("nq_k")}catch(e){}toast("المفتاح غلط — القفل شغال");askKey()}if(false);return j}).catch(function(){})}
 var rides=[
   {cap:"أحمد",area:"ميدان التحرير ← محطة مترو المعادي",st:"في الرحلة",min:7,fare:74},
   {cap:"مصطفى",area:"المهندسين ← الزمالك",st:"رايح للعميل",min:2,fare:56},
@@ -305,10 +309,10 @@ function renderReqs(){
 }
 function accept(i){
   var r=reqs[i];if(!r||r.state!=="new")return;
-  var cap=caps.filter(function(c){return c.state==="online"&&(r.pref!=="female"||c.gender==="female")})[0];
-  if(r.pref==="female"&&!cap){toast("الطلب ده لكابتن بنت بس — مفيش كابتن بنت متاحة دلوقتي");return}
+  var cap=caps.filter(function(c){return c.state==="online"&&c.gender===(r.pref||"male")})[0];
+  if(!cap){toast(r.pref==="female"?"الطلب ده لكابتن بنت بس — مفيش كابتنة متاحة، مفيش تعيين بديل":"مفيش كابتن ولد متاح دلوقتي — مفيش تعيين بديل");return}
   r.state="assigned";r.cap=cap?cap.name:"أقرب كابتن";
-  if(r.id)post({a:"assign",id:r.id,captain:r.cap,capId:cap&&cap.id});
+  if(r.id)post({a:"assign",id:r.id,captain:r.cap,capId:cap&&cap.id}).then(function(j){if(j&&j.ok===false){r.state="new";if(cap){cap.state="online";cap.trips-=1}renderReqs();renderCaps();toast("السيرفر رفض التعيين: "+j.err)}});
   if(cap){cap.state="busy";cap.trips+=1}
   rides.unshift({cap:r.cap,area:r.from+" ← "+r.to,st:"رايح للعميل",min:3,fare:r.fare});
   renderReqs();renderRides();renderCaps();
@@ -342,13 +346,13 @@ function renderCaps(){
   if(!list.length)el.innerHTML='<div class="empty">مفيش كباتن في القسم ده</div>';
   $("#capCount").textContent=caps.length+" كابتن";
   $$("[data-appr]").forEach(function(b){b.addEventListener("click",function(){
-    var c=caps[+b.getAttribute("data-appr")];c.state="online";c.rating=5;if(c.id)post({a:"cstatus",id:c.id,status:"متاح"});renderCaps();toast("اتوافق على "+c.name+" — بقى متاح");
+    var c=caps[+b.getAttribute("data-appr")];if(!c.id){c.state="online";c.rating=5;renderCaps();return}var ie=window.prompt("تاريخ انتهاء البطاقة بعد مراجعتها (YYYY-MM-DD)"),le=ie&&window.prompt("تاريخ انتهاء الرخصة (YYYY-MM-DD)");if(!ie||!le)return;post({a:"review",id:c.id,idExp:ie.trim(),licExp:le.trim()}).then(function(j){if(j&&j.ok){c.state="online";c.rating=5;renderCaps();toast("اتوافق على "+c.name)}else toast("مرفوض: "+(j&&j.err))});
   })});
   $$("[data-rej]").forEach(function(b){b.addEventListener("click",function(){
-    var c=caps[+b.getAttribute("data-rej")];c.state="pending";toast("محتاج سبب للرفض — في النسخة الكاملة بيتبعت للكابتن");
+    var c=caps[+b.getAttribute("data-rej")];c.state="pending";toast("محتاج سبب للرفض —  بيتبعت للكابتن");
   })});
   $$("[data-call]").forEach(function(b){b.addEventListener("click",function(){
-    toast("تفاصيل الكابتن هتفتح في النسخة الكاملة");
+    toast("تفاصيل الكابتن هتفتح ");
   })});
 }
 $$("#capFilters .chip").forEach(function(c){c.addEventListener("click",function(){
@@ -400,8 +404,9 @@ renderRides();renderReqs();renderCaps();renderEarn();renderReps();
 /* live data from the free Google Sheet backend */
 var demoReqs=reqs.slice(),demoCaps=caps.slice();
 function loadLive(){
-  fetch(API+"?a=list").then(function(r){return r.json()}).then(function(j){
-    if(!j.ok)return;
+  if(!getKey()){askKey();return}
+  post({a:"list"}).then(function(j){
+    if(!j||!j.ok)return;
     var lr=j.rides.map(function(x){var t=new Date(x.time),m=Math.max(0,Math.round((Date.now()-t)/60000));
       return {id:x.id,from:x.from||"—",to:x.to||"—",fare:x.fare||0,ago:"حقيقي · من "+m+" د",state:x.status==="طلب جديد"?"new":"assigned",cap:x.captain,pref:x.pref,live:true}});
     var lc=j.captains.map(function(x){return {id:x.id,name:x.name,plate:x.plate||"—",rating:0,trips:0,state:x.status==="متاح"?"online":"pending",docs:"ok",gender:x.gender||"male"}});
@@ -417,7 +422,4 @@ loadLive();setInterval(loadLive,20000);
 var qs=new URLSearchParams(location.search),s=qs.get("tab");
 if(s){var b=document.querySelector('.tb[data-t="'+s+'"]');if(b)b.click()}
 })();
-
-</script>
-</body>
-</html>
+</script></body></html>
