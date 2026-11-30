@@ -203,6 +203,7 @@ h3{font-size:14px;font-weight:700}
 </div></nav>
 </div>
 <div class="toast" id="toast"></div>
+
 <script>
 (function(){
 "use strict";
@@ -309,7 +310,7 @@ function renderReqs(){
 }
 function accept(i){
   var r=reqs[i];if(!r||r.state!=="new")return;
-  var cap=caps.filter(function(c){return c.state==="online"&&c.gender===(r.pref||"male")})[0];
+  var cap=caps.filter(function(c){return c.state==="online"&&(c.vehicle||"scooter")===(r.vehicle||"scooter")&&(c.gender===(r.pref||"male")||((r.vehicle||"scooter")==="car"&&c.gender==="male"&&r.pref==="female"))})[0];
   if(!cap){toast(r.pref==="female"?"الطلب ده لكابتن بنت بس — مفيش كابتنة متاحة، مفيش تعيين بديل":"مفيش كابتن ولد متاح دلوقتي — مفيش تعيين بديل");return}
   r.state="assigned";r.cap=cap?cap.name:"أقرب كابتن";
   if(r.id)post({a:"assign",id:r.id,captain:r.cap,capId:cap&&cap.id}).then(function(j){if(j&&j.ok===false){r.state="new";if(cap){cap.state="online";cap.trips-=1}renderReqs();renderCaps();toast("السيرفر رفض التعيين: "+j.err)}});
@@ -408,8 +409,8 @@ function loadLive(){
   post({a:"list"}).then(function(j){
     if(!j||!j.ok)return;
     var lr=j.rides.map(function(x){var t=new Date(x.time),m=Math.max(0,Math.round((Date.now()-t)/60000));
-      return {id:x.id,from:x.from||"—",to:x.to||"—",fare:x.fare||0,ago:"حقيقي · من "+m+" د",state:x.status==="طلب جديد"?"new":"assigned",cap:x.captain,pref:x.pref,live:true}});
-    var lc=j.captains.map(function(x){return {id:x.id,name:x.name,plate:x.plate||"—",rating:0,trips:0,state:x.status==="متاح"?"online":"pending",docs:"ok",gender:x.gender||"male"}});
+      return {id:x.id,from:x.from||"—",to:x.to||"—",fare:x.fare||0,ago:"حقيقي · من "+m+" د",state:x.status==="طلب جديد"?"new":"assigned",cap:x.captain,pref:x.pref,vehicle:x.vehicle,live:true}});
+    var lc=j.captains.map(function(x){return {id:x.id,name:x.name,plate:x.plate||"—",rating:0,trips:0,state:x.status==="متاح"?"online":"pending",docs:"ok",gender:x.gender||"male",vehicle:x.vehicle}});
     reqs=lr.concat(demoReqs);caps=lc.concat(demoCaps);
     renderReqs();renderCaps();
     var el=document.getElementById("liveNote");if(el)el.textContent=lr.length+" طلب حقيقي · "+lc.length+" كابتن حقيقي";
@@ -422,4 +423,5 @@ loadLive();setInterval(loadLive,20000);
 var qs=new URLSearchParams(location.search),s=qs.get("tab");
 if(s){var b=document.querySelector('.tb[data-t="'+s+'"]');if(b)b.click()}
 })();
+
 </script></body></html>
