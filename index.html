@@ -247,7 +247,7 @@ h3{font-size:16px;font-weight:700}
     <div class="gap" style="margin-top:22px">
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#cash"/></svg><div><b style="font-size:14px">كاش</b><div class="xs">ادفع للكابتن بعد الرحلة</div></div></div><span class="xs">مفيش غير كاش في المعاينة</span></div>
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#helmet"/></svg><div><b style="font-size:14px">الكابتن بيوفرلك خوذة</b><div class="xs">خوذة معقّمة في كل رحلة</div></div></div></div>
-      <div class="card" id="rgBox"><b style="font-size:14px">أنا:</b><div class="xs" style="margin:2px 0 8px">الرحلة دايما مع كابتن من نفس النوع. اختيارك هنا مش بيتحقق منه.</div><div class="row" style="gap:8px"><button class="btn" id="rgM" style="flex:1">👨 راكب</button><button class="btn" id="rgF" style="flex:1">👩 راكبة</button></div></div>
+      <div class="card" id="rgBox"><b style="font-size:14px">أنا:</b><div class="xs" style="margin:2px 0 8px">الرحلة دايما مع كابتن من نفس النوع. اختيارك هنا مش بيتحقق منه.</div><div class="row" style="gap:8px"><button class="btn" id="rgM" style="flex:1">👨 راكب</button><button class="btn" id="rgF" style="flex:1">👩 راكبة</button></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="vS" style="flex:1;outline:2px solid #FFC60A">🛵 سكوتر</button><button class="btn" id="vC" style="flex:1">🚗 عربية</button></div></div>
       <div class="card row sp" style="cursor:pointer" id="policyBtn"><div class="row"><svg style="width:20px;height:20px;stroke:var(--t2);fill:none;stroke-width:2"><use href="#time"/></svg><div><b style="font-size:14px">سياسة الإلغاء</b></div></div><svg style="width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#back"/></svg></div>
     </div>
   </div>
@@ -373,6 +373,7 @@ h3{font-size:16px;font-weight:700}
 <div class="dlg" id="dlg"></div>
 <div class="toast" id="toast"></div>
 </div>
+
 <script>
 (function(){
 "use strict";
@@ -526,12 +527,13 @@ $("#policyBtn").addEventListener("click",function(){
 });
 
 ["M","F"].forEach(function(k){$("#rg"+k).addEventListener("click",function(){state.rg=k==="F"?"female":"male";["M","F"].forEach(function(q){$("#rg"+q).style.outline=(q===k)?"2px solid #FFC60A":"none"});toast(state.rg==="female"?"هيتعيّن لك كابتن بنت بس":"هيتعيّن لك كابتن ولد بس")})});
+state.veh="scooter";[["S","scooter"],["C","car"]].forEach(function(p){$("#v"+p[0]).addEventListener("click",function(){state.veh=p[1];["S","C"].forEach(function(q){$("#v"+q).style.outline=(q===p[0])?"2px solid #FFC60A":"none"});toast(p[1]==="car"?"عربية: الكابتن الولد ممكن يوصّل راكبة":"سكوتر: نفس النوع بس")})});
 /* ---------- request / search ---------- */
 var searchStart=0,searchT;
 $("#requestBtn").addEventListener("click",function(){
   var d=state.dest;if(!d){toast("اختار وجهتك الأول");return}
   if(!state.rg){toast("اختار راكب أو راكبة الأول");return}
-  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:state.from,to:d.n,fare:d.fare,rg:state.rg})}).catch(function(){})}catch(e){}
+  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:state.from,to:d.n,fare:d.fare,rg:state.rg,vehicle:state.veh})}).catch(function(){})}catch(e){}
   $("#searchTo").textContent=d.n;$("#searchFare").textContent=d.fare+" جنيه";
   show("s-search");searchStart=Date.now();clearInterval(searchT);
   searchT=setInterval(function(){
@@ -674,4 +676,5 @@ if(s){
 }
 
 })();
+
 </script></body></html>
