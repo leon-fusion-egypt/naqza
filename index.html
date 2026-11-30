@@ -104,7 +104,7 @@ h3{font-size:16px;font-weight:700}
 .fare{font-size:42px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
 .tip{background:rgba(255,198,10,.09);border:1px solid rgba(255,198,10,.35);border-radius:14px;padding:11px 13px;font-size:12px;color:#e8d79a;line-height:1.5}
 .pill-lbl{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:.08em;margin:18px 0 8px}
-</style>
+.opt{background:#202024!important;color:#fff!important;box-shadow:none!important;border:1.5px solid #3A3A42!important;height:48px;font-size:15px}.opt.on{background:#FFC60A!important;color:#0B0B0C!important;border-color:#FFC60A!important}.opt.on::before{content:"✓ "}</style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>.leaflet-container{font-family:inherit}.leaflet-control-attribution{font-size:9px;opacity:.85}.leaflet-control-zoom{margin-top:76px!important}.capdot{width:30px;height:30px;border-radius:50%;background:#FFC60A;border:3px solid #0B0B0C;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.4)}.pkdot{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}</style>
@@ -247,7 +247,7 @@ h3{font-size:16px;font-weight:700}
     <div class="gap" style="margin-top:22px">
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#cash"/></svg><div><b style="font-size:14px">كاش</b><div class="xs">ادفع للكابتن بعد الرحلة</div></div></div><span class="xs">مفيش غير كاش في المعاينة</span></div>
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#helmet"/></svg><div><b style="font-size:14px">الكابتن بيوفرلك خوذة</b><div class="xs">خوذة معقّمة في كل رحلة</div></div></div></div>
-      <div class="card" id="rgBox"><b style="font-size:14px">أنا:</b><div class="xs" style="margin:2px 0 8px">الرحلة دايما مع كابتن من نفس النوع. اختيارك هنا مش بيتحقق منه.</div><div class="row" style="gap:8px"><button class="btn" id="rgM" style="flex:1">👨 راكب</button><button class="btn" id="rgF" style="flex:1">👩 راكبة</button></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="vS" style="flex:1;outline:2px solid #FFC60A">🛵 سكوتر</button><button class="btn" id="vC" style="flex:1">🚗 عربية</button></div></div>
+      <div class="card" id="rgBox"><b style="font-size:14px">أنا:</b><div class="row" style="gap:8px;margin:8px 0"><button class="btn opt" id="rgM" style="flex:1">👨 راكب</button><button class="btn opt" id="rgF" style="flex:1">👩 راكبة</button></div><b style="font-size:14px">المركبة:</b><div class="row" style="gap:8px;margin:8px 0"><button class="btn opt on" id="vS" style="flex:1">🛵 سكوتر</button><button class="btn opt" id="vC" style="flex:1">🚗 عربية</button></div><div class="xs" id="rgNote"></div></div>
       <div class="card row sp" style="cursor:pointer" id="policyBtn"><div class="row"><svg style="width:20px;height:20px;stroke:var(--t2);fill:none;stroke-width:2"><use href="#time"/></svg><div><b style="font-size:14px">سياسة الإلغاء</b></div></div><svg style="width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#back"/></svg></div>
     </div>
   </div>
@@ -526,8 +526,12 @@ $("#policyBtn").addEventListener("click",function(){
   dialog('<h3 style="margin-bottom:10px">سياسة الإلغاء</h3><div class="gap"><p class="sm">إلغاء مجاني قبل ما الكابتن يوصل مكان الركوب.</p><p class="sm">بعد وصول الكابتن، الإلغاء المتكرر بيأثر على تقييم الحساب.</p><p class="sm">لو الكابتن اتأخر أكتر من 5 دقايق عن الوقت المتوقع، تقدر تلغي بدون أي أثر.</p></div><button class="btn" style="margin-top:16px" data-close>تمام</button>');
 });
 
-["M","F"].forEach(function(k){$("#rg"+k).addEventListener("click",function(){state.rg=k==="F"?"female":"male";["M","F"].forEach(function(q){$("#rg"+q).style.outline=(q===k)?"2px solid #FFC60A":"none"});toast(state.rg==="female"?"هيتعيّن لك كابتن بنت بس":"هيتعيّن لك كابتن ولد بس")})});
-state.veh="scooter";[["S","scooter"],["C","car"]].forEach(function(p){$("#v"+p[0]).addEventListener("click",function(){state.veh=p[1];["S","C"].forEach(function(q){$("#v"+q).style.outline=(q===p[0])?"2px solid #FFC60A":"none"});toast(p[1]==="car"?"عربية: الكابتن الولد ممكن يوصّل راكبة":"سكوتر: نفس النوع بس")})});
+function rgNote(){var n=$("#rgNote");if(!state.rg){n.textContent="اختار راكب أو راكبة. اختيارك مش بيتحقق منه.";return}
+  if(state.veh==="car")n.textContent=state.rg==="female"?"عربية: ممكن كابتن ولد أو كابتنة. اختيارك مش بيتحقق منه.":"عربية: كابتن ولد. اختيارك مش بيتحقق منه.";
+  else n.textContent=state.rg==="female"?"سكوتر: كابتنة بس. اختيارك مش بيتحقق منه.":"سكوتر: كابتن ولد بس. اختيارك مش بيتحقق منه."}
+function mark(ids,on){ids.forEach(function(q){$("#"+q).classList.toggle("on",q===on)})}
+[["M","male"],["F","female"]].forEach(function(p){$("#rg"+p[0]).addEventListener("click",function(){state.rg=p[1];mark(["rgM","rgF"],"rg"+p[0]);rgNote()})});
+state.veh="scooter";[["S","scooter"],["C","car"]].forEach(function(p){$("#v"+p[0]).addEventListener("click",function(){state.veh=p[1];mark(["vS","vC"],"v"+p[0]);rgNote()})});rgNote();
 /* ---------- request / search ---------- */
 var searchStart=0,searchT;
 $("#requestBtn").addEventListener("click",function(){
