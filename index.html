@@ -383,14 +383,14 @@ try{state.rides=JSON.parse(localStorage.getItem("naqza_rides")||"[]")}catch(e){s
 
 /* ---------- nav ---------- */
 
-/* ---------- real map: OpenStreetMap data via free CARTO Voyager tiles (no API key) ---------- */
+/* ---------- real map: OpenStreetMap data via free OSM tiles (no API key) ---------- */
 var LM=null;
 function initMap(){
   if(typeof L==="undefined"||!document.getElementById("lmap"))return;
   if(LM){LM.invalidateSize();return}
   var c=[30.0444,31.2357];
   LM=L.map("lmap",{zoomControl:true,attributionControl:true}).setView(c,15);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}).addTo(LM);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(LM);
   L.marker(c,{icon:L.divIcon({className:"",html:'<div class="pkdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(LM);
   [[30.0475,31.2395],[30.0412,31.2330],[30.0460,31.2310],[30.0425,31.2400]].forEach(function(p){
     L.marker(p,{icon:L.divIcon({className:"",html:'<div class="capdot">\ud83c\udfcd\ufe0f</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(LM);
