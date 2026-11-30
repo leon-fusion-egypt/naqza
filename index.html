@@ -105,6 +105,9 @@ h3{font-size:16px;font-weight:700}
 .tip{background:rgba(255,198,10,.09);border:1px solid rgba(255,198,10,.35);border-radius:14px;padding:11px 13px;font-size:12px;color:#e8d79a;line-height:1.5}
 .pill-lbl{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:.08em;margin:18px 0 8px}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>.leaflet-container{font-family:inherit}.leaflet-control-attribution{font-size:9px;opacity:.85}.leaflet-control-zoom{margin-top:76px!important}.capdot{width:30px;height:30px;border-radius:50%;background:#FFC60A;border:3px solid #0B0B0C;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.4)}.pkdot{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -198,9 +201,7 @@ h3{font-size:16px;font-weight:700}
 <!-- HOME -->
 <section class="scr" id="s-home">
   <div class="mapwrap">
-    <svg class="mp" viewBox="40 60 220 270" preserveAspectRatio="xMidYMid slice"><use href="#map" width="300" height="400"/>
-      <g fill="#FFC60A" stroke="#0B0B0C" stroke-width="2.5"><circle cx="62" cy="230" r="6"/><circle cx="162" cy="270" r="6"/><circle cx="196" cy="150" r="6"/></g>
-      <use href="#pk" x="106" y="296" width="28" height="28"/></svg>
+    <div id="lmap" style="position:absolute;inset:0;background:#e8eaed"></div>
   </div>
   <div class="top" style="position:relative;z-index:5;background:linear-gradient(180deg,rgba(11,11,12,.92),rgba(11,11,12,0))">
     <div style="font-weight:800;letter-spacing:.1em;font-size:15px">NAQZA</div>
@@ -246,6 +247,7 @@ h3{font-size:16px;font-weight:700}
     <div class="gap" style="margin-top:22px">
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#cash"/></svg><div><b style="font-size:14px">كاش</b><div class="xs">ادفع للكابتن بعد الرحلة</div></div></div><span class="xs">مفيش غير كاش في المعاينة</span></div>
       <div class="card row sp"><div class="row"><svg style="width:20px;height:20px;stroke:var(--y);fill:none;stroke-width:2"><use href="#helmet"/></svg><div><b style="font-size:14px">الكابتن بيوفرلك خوذة</b><div class="xs">خوذة معقّمة في كل رحلة</div></div></div></div>
+      <div class="card row sp" style="cursor:pointer" id="femBtn"><div class="row"><span style="font-size:20px">👩</span><div><b style="font-size:14px">كابتن بنت</b><div class="xs">رحلتك مع كابتن بنت بس</div></div></div><span class="badge" id="femState">لا</span></div>
       <div class="card row sp" style="cursor:pointer" id="policyBtn"><div class="row"><svg style="width:20px;height:20px;stroke:var(--t2);fill:none;stroke-width:2"><use href="#time"/></svg><div><b style="font-size:14px">سياسة الإلغاء</b></div></div><svg style="width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#back"/></svg></div>
     </div>
   </div>
@@ -380,12 +382,27 @@ var state={phone:"",from:"ميدان التحرير، وسط البلد",dest:nu
 try{state.rides=JSON.parse(localStorage.getItem("naqza_rides")||"[]")}catch(e){state.rides=[]}
 
 /* ---------- nav ---------- */
+
+/* ---------- real map: OpenStreetMap data via free CARTO Voyager tiles (no API key) ---------- */
+var LM=null;
+function initMap(){
+  if(typeof L==="undefined"||!document.getElementById("lmap"))return;
+  if(LM){LM.invalidateSize();return}
+  var c=[30.0444,31.2357];
+  LM=L.map("lmap",{zoomControl:true,attributionControl:true}).setView(c,15);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO"}).addTo(LM);
+  L.marker(c,{icon:L.divIcon({className:"",html:'<div class="pkdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(LM);
+  [[30.0475,31.2395],[30.0412,31.2330],[30.0460,31.2310],[30.0425,31.2400]].forEach(function(p){
+    L.marker(p,{icon:L.divIcon({className:"",html:'<div class="capdot">\ud83c\udfcd\ufe0f</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(LM);
+  });
+}
 function show(id,push){
   var cur=$(".scr.on");
   if(cur&&cur.id===id)return;
   if(cur){cur.classList.remove("on");if(push!==false)state.stack.push(cur.id)}
   var el=document.getElementById(id);el.classList.add("on");
   var b=$(".body",el);if(b)b.scrollTop=0;
+  if(id==="s-home")setTimeout(initMap,50);
 }
 function back(){
   var prev=state.stack.pop();
@@ -508,11 +525,15 @@ $("#policyBtn").addEventListener("click",function(){
   dialog('<h3 style="margin-bottom:10px">سياسة الإلغاء</h3><div class="gap"><p class="sm">إلغاء مجاني قبل ما الكابتن يوصل مكان الركوب.</p><p class="sm">بعد وصول الكابتن، الإلغاء المتكرر بيأثر على تقييم الحساب.</p><p class="sm">لو الكابتن اتأخر أكتر من 5 دقايق عن الوقت المتوقع، تقدر تلغي بدون أي أثر.</p></div><button class="btn" style="margin-top:16px" data-close>تمام</button>');
 });
 
+$("#femBtn").addEventListener("click",function(){
+  state.fem=!state.fem;var s=$("#femState");s.textContent=state.fem?"مفعّل":"لا";s.className=state.fem?"badge y":"badge";
+  toast(state.fem?"هيتعيّن لك كابتن بنت بس":"أي كابتن متاح");
+});
 /* ---------- request / search ---------- */
 var searchStart=0,searchT;
 $("#requestBtn").addEventListener("click",function(){
   var d=state.dest;if(!d){toast("اختار وجهتك الأول");return}
-  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:state.from,to:d.n,fare:d.fare})}).catch(function(){})}catch(e){}
+  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:state.from,to:d.n,fare:d.fare,pref:state.fem?"female":""})}).catch(function(){})}catch(e){}
   $("#searchTo").textContent=d.n;$("#searchFare").textContent=d.fare+" جنيه";
   show("s-search");searchStart=Date.now();clearInterval(searchT);
   searchT=setInterval(function(){
