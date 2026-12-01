@@ -502,23 +502,45 @@ var DESTS=[
   {n:"مصر الجديدة — الحجاز",a:"مصر الجديدة",km:12.6,min:27,fare:107},
   {n:"المقطم — الهضبة الوسطى",a:"المقطم",km:9.8,min:21,fare:84}
 ];
+var PICK={lat:30.0444,lon:31.2357},searchSeq=0,searchTm=0;
+function addItem(list,d){
+  var el=document.createElement("div");el.className="li";
+  var ic=document.createElement("div");ic.className="ic2";ic.innerHTML='<svg><use href="#pin"/></svg>';
+  var mid=document.createElement("div");mid.style.flex="1";var b=document.createElement("b");b.textContent=d.n;var sp=document.createElement("span");sp.textContent=d.a+(d.km?" · "+d.km+" كم":"");mid.appendChild(b);mid.appendChild(sp);
+  el.appendChild(ic);el.appendChild(mid);
+  if(d.fare){var x=document.createElement("div");x.className="xs";x.textContent=d.fare+" ج";el.appendChild(x)}
+  el.addEventListener("click",function(){choose(d)});list.appendChild(el)}
+function note(list,t,retry){var p=document.createElement("p");p.className="sm";p.style.padding="16px 0";p.textContent=t;list.appendChild(p);
+  if(retry){var r=document.createElement("button");r.className="btn s";r.textContent="جرّب تاني";r.onclick=retry;list.appendChild(r)}}
 function renderDests(q){
   var list=$("#destList");list.innerHTML="";
-  DESTS.filter(function(d){return !q||d.n.indexOf(q)>-1||d.a.indexOf(q)>-1}).forEach(function(d){
-    var el=document.createElement("div");el.className="li";
-    el.innerHTML='<div class="ic2"><svg><use href="#pin"/></svg></div><div style="flex:1"><b>'+d.n+'</b><span>'+d.a+' · '+d.km+' كم</span></div><div class="xs">'+d.fare+' ج</div>';
-    el.addEventListener("click",function(){state.dest=d;pickFare()});
-    list.appendChild(el);
-  });
-  if(!list.children.length)list.innerHTML='<p class="sm" style="padding:16px 0">مفيش نتايج. جرّب اسم تاني.</p>';
-}
+  if(!q){var h=document.createElement("p");h.className="sm";h.style.padding="8px 0";h.textContent="أماكن شائعة (اكتب اسم المكان للبحث في القاهرة والجيزة)";list.appendChild(h);DESTS.forEach(function(d){addItem(list,d)});return}
+  if(q.length<2){note(list,"اكتب حرفين على الأقل");return}
+  note(list,"بدوّر...");var my=++searchSeq;
+  var u="https://photon.komoot.io/api/?limit=8&bbox=30.8,29.7,31.7,30.3&lat="+PICK.lat+"&lon="+PICK.lon+"&q="+encodeURIComponent(q);
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},8000);
+  fetch(u,{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    clearTimeout(to);if(my!==searchSeq)return;list.innerHTML="";var n=0,seen={};
+    (j.features||[]).forEach(function(f){var pr=f.properties||{},c=f.geometry&&f.geometry.coordinates;if(!c||!pr.name||pr.countrycode&&pr.countrycode!=="EG")return;
+      var area=[pr.street&&pr.housenumber?pr.street:pr.street,pr.district,pr.city||pr.county||pr.state].filter(Boolean).join(" · ")||"مصر",k=pr.name+"|"+area;if(seen[k])return;seen[k]=1;n++;
+      addItem(list,{n:pr.name,a:area,lat:c[1],lon:c[0]})});
+    if(!n)note(list,"مفيش نتايج في القاهرة والجيزة. جرّب اسم تاني أو اكتب المنطقة.")
+  }).catch(function(){clearTimeout(to);if(my!==searchSeq)return;list.innerHTML="";note(list,"البحث مش شغال دلوقتي. اتأكد من النت وجرّب تاني.",function(){renderDests(q)})})}
+function hav(a,b,c,d){var R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function choose(d){
+  if(d.fare){state.dest=d;pickFare();return}
+  toast("بحسب المسافة...");var done=0;
+  function fin(km,min,est){if(done)return;done=1;km=Math.round(km*10)/10;min=Math.max(3,Math.round(min));state.dest={n:d.n,a:d.a,km:km,min:min,fare:Math.round(12+7.5*km),est:est};pickFare()}
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},6000);
+  fetch("https://router.project-osrm.org/route/v1/driving/"+PICK.lon+","+PICK.lat+";"+d.lon+","+d.lat+"?overview=false",{signal:ctl.signal}).then(function(r){return r.json()}).then(function(j){clearTimeout(to);var r=j.routes&&j.routes[0];if(!r)throw 0;fin(r.distance/1000,r.duration/60,false)})
+  .catch(function(){clearTimeout(to);var k=hav(PICK.lat,PICK.lon,d.lat,d.lon)*1.3;fin(k,k/25*60,true)})}
 $("#pickDest").addEventListener("click",function(){renderDests("");$("#destSearch").value="";show("s-dest")});
-$("#destSearch").addEventListener("input",function(){renderDests(this.value.trim())});
+$("#destSearch").addEventListener("input",function(){var q=this.value.trim();clearTimeout(searchTm);if(!q){renderDests("");return}searchTm=setTimeout(function(){renderDests(q)},450)});
 
 /* ---------- fare ---------- */
 function pickFare(){
   var d=state.dest;
-  $("#fareMeta").textContent=d.km+" كم · "+d.min+" دقيقة";
+  $("#fareMeta").textContent=d.km+" كم · "+d.min+" دقيقة · "+(d.est?"تقدير تقريبي":"تقدير تجريبي");
   $("#fareVal").innerHTML=d.fare+' <span style="font-size:20px">جنيه</span>';
   show("s-fare");
 }
