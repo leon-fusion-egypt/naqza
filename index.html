@@ -202,6 +202,7 @@ h3{font-size:16px;font-weight:700}
 <section class="scr" id="s-home">
   <div class="mapwrap">
     <div id="lmap" style="position:absolute;inset:0;background:#e8eaed"></div>
+    <div style="position:absolute;top:68px;right:12px;z-index:800;background:rgba(11,11,12,.88);color:#FFC60A;font-size:11px;font-weight:700;padding:4px 9px;border-radius:10px">مواقع الكباتن تجريبية</div>
   </div>
   <div class="top" style="position:relative;z-index:5;background:linear-gradient(180deg,rgba(11,11,12,.92),rgba(11,11,12,0))">
     <div style="font-weight:800;letter-spacing:.1em;font-size:15px">NAQZA</div>
@@ -212,7 +213,7 @@ h3{font-size:16px;font-weight:700}
     <div class="hd"></div>
     <h2>رايح فين؟</h2>
     <div class="card" style="margin-top:12px;padding:4px 14px">
-      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--dv)"><span class="dp"></span><div style="flex:1"><small class="xs">من</small><div style="font-size:14px;font-weight:600" id="fromTxt">ميدان التحرير، وسط البلد</div></div></div>
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--dv)"><span class="dp"></span><div style="flex:1"><small class="xs">من</small><div style="font-size:14px;font-weight:600" id="fromTxt" class="fromLbl">ميدان التحرير، وسط البلد</div></div></div>
       <div class="row" style="padding:10px 0;cursor:pointer" id="pickDest"><span class="dd"></span><div style="flex:1"><small class="xs">إلى</small><div style="font-size:14px;font-weight:600;color:var(--t3)">اكتب وجهتك</div></div><svg style="width:18px;height:18px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#search"/></svg></div>
     </div>
     <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
@@ -225,9 +226,14 @@ h3{font-size:16px;font-weight:700}
 
 <!-- DESTINATION -->
 <section class="scr" id="s-dest">
+  <style>.dstdot{width:26px;height:26px;border-radius:50%;background:#FFC60A;border:3px solid #0B0B0C;box-shadow:0 0 0 2px #FFC60A}#dmap{height:210px;border-radius:16px;margin:10px 0;overflow:hidden;background:#e8eaed}.leaflet-container{direction:ltr}</style>
   <div class="top"><button class="ico" data-back><svg><use href="#back"/></svg></button><h2>رايح فين؟</h2></div>
   <div class="body">
     <div class="fld"><svg style="width:18px;height:18px;stroke:var(--t3);fill:none;stroke-width:2"><use href="#search"/></svg><input id="destSearch" placeholder="ابحث عن مكان أو شارع"></div>
+    <div class="row" style="gap:10px;margin-top:10px;align-items:center"><span class="dp"></span><div style="flex:1"><small class="xs">من (مكان الركوب)</small><div style="font-size:13.5px;font-weight:600" id="pkTxt" class="fromLbl">ميدان التحرير، وسط البلد</div></div><button class="chip" id="useLoc">📍 موقعي</button></div>
+    <div id="dmap"></div>
+    <p class="sm" style="margin:0 0 8px">اسحب النقطة الزرقاء أو دوس على الخريطة لتحديد مكان الركوب. موقعك بيتبعت بس لما تطلب نقزة، ومش بنحفظه قبل كده.</p>
+    <div id="confirmBar" hidden style="background:var(--card,#16161a);border:1px solid #FFC60A;border-radius:14px;padding:12px;margin-bottom:8px"><div class="sm" style="margin-bottom:8px">الوجهة: <b id="cbName"></b></div><button class="btn" id="cbOk" style="height:46px">تأكيد الوجهة</button></div>
     <div class="pill-lbl">نتايج البحث</div>
     <div class="list" id="destList"></div>
   </div>
@@ -263,7 +269,7 @@ h3{font-size:16px;font-weight:700}
     <p class="sm" style="margin-top:6px">بنبعت طلبك لكباتن حواليك</p>
     <div class="tmr" id="searchTimer" style="margin-top:12px">00:00</div>
     <div class="card" style="margin-top:26px;text-align:start">
-      <div class="row" style="padding:4px 0"><span class="dp"></span><span style="font-size:13.5px">ميدان التحرير، وسط البلد</span></div>
+      <div class="row" style="padding:4px 0"><span class="dp"></span><span class="fromLbl" style="font-size:13.5px">ميدان التحرير، وسط البلد</span></div>
       <div class="row" style="padding:4px 0"><span class="dd"></span><span style="font-size:13.5px" id="searchTo">محطة مترو المعادي</span></div>
       <div class="ln" style="margin:8px 0"></div>
       <div class="row sp"><span class="sm">كاش · تقريبي</span><b id="searchFare">74 جنيه</b></div>
@@ -322,7 +328,7 @@ h3{font-size:16px;font-weight:700}
     <div class="hd"></div>
     <div class="row sp"><div><h2 id="tripTitle">في الرحلة</h2><div class="sm" id="tripSub">باقي 8.4 كم · 18 دقيقة</div></div><div style="text-align:center"><div style="font-size:26px;font-weight:800;color:var(--y)" id="tripMin">18</div><div class="xs">دقيقة</div></div></div>
     <div class="card" style="margin-top:14px">
-      <div class="row" style="padding:3px 0"><span class="dp"></span><span style="font-size:13.5px">ميدان التحرير، وسط البلد</span></div>
+      <div class="row" style="padding:3px 0"><span class="dp"></span><span class="fromLbl" style="font-size:13.5px">ميدان التحرير، وسط البلد</span></div>
       <div class="row" style="padding:3px 0"><span class="dd"></span><span style="font-size:13.5px" id="tripTo">محطة مترو المعادي</span></div>
       <div class="ln" style="margin:8px 0"></div>
       <div class="row sp" style="margin-top:2px"><span class="sm">أحمد <span class="plate" style="font-size:11px;margin-inline-start:8px">أ ب ج 1234</span></span><b id="tripFare">74 جنيه</b></div>
@@ -379,7 +385,7 @@ h3{font-size:16px;font-weight:700}
 "use strict";
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var API="https://script.google.com/macros/s/AKfycbwpUm5LfFyohMRfYw7gGiWC1KeOMo92HaGeJ4F5K-vSXcQLrEoG_YdwPZzt-AZVxwpXyA/exec";
-var state={phone:"",from:"ميدان التحرير، وسط البلد",dest:null,stars:0,tags:[],stack:[],rides:[]};
+var state={phone:"",from:"ميدان التحرير، وسط البلد",pick:{lat:30.0444,lon:31.2357,label:"ميدان التحرير، وسط البلد"},dest:null,stars:0,tags:[],stack:[],rides:[]};
 try{state.rides=JSON.parse(localStorage.getItem("naqza_rides")||"[]")}catch(e){state.rides=[]}
 
 /* ---------- nav ---------- */
@@ -404,6 +410,7 @@ function show(id,push){
   var el=document.getElementById(id);el.classList.add("on");
   var b=$(".body",el);if(b)b.scrollTop=0;
   if(id==="s-home")setTimeout(initMap,50);
+  if(id==="s-dest")setTimeout(initDMap,60);
 }
 function back(){
   var prev=state.stack.pop();
@@ -502,14 +509,14 @@ var DESTS=[
   {n:"مصر الجديدة — الحجاز",a:"مصر الجديدة",km:12.6,min:27,fare:107},
   {n:"المقطم — الهضبة الوسطى",a:"المقطم",km:9.8,min:21,fare:84}
 ];
-var PICK={lat:30.0444,lon:31.2357},searchSeq=0,searchTm=0;
+var PICK=state.pick,searchSeq=0,searchTm=0;
 function addItem(list,d){
   var el=document.createElement("div");el.className="li";
   var ic=document.createElement("div");ic.className="ic2";ic.innerHTML='<svg><use href="#pin"/></svg>';
   var mid=document.createElement("div");mid.style.flex="1";var b=document.createElement("b");b.textContent=d.n;var sp=document.createElement("span");sp.textContent=d.a+(d.km?" · "+d.km+" كم":"");mid.appendChild(b);mid.appendChild(sp);
   el.appendChild(ic);el.appendChild(mid);
   if(d.fare){var x=document.createElement("div");x.className="xs";x.textContent=d.fare+" ج";el.appendChild(x)}
-  el.addEventListener("click",function(){choose(d)});list.appendChild(el)}
+  el.addEventListener("click",function(){if(d.lat)preview(d);else choose(d)});list.appendChild(el)}
 function note(list,t,retry){var p=document.createElement("p");p.className="sm";p.style.padding="16px 0";p.textContent=t;list.appendChild(p);
   if(retry){var r=document.createElement("button");r.className="btn s";r.textContent="جرّب تاني";r.onclick=retry;list.appendChild(r)}}
 function renderDests(q){
@@ -536,7 +543,52 @@ function choose(d){
   .catch(function(){clearTimeout(to);var k=hav(PICK.lat,PICK.lon,d.lat,d.lon)*1.3;fin(k,k/25*60,true)})}
 $("#pickDest").addEventListener("click",function(){renderDests("");$("#destSearch").value="";show("s-dest")});
 $("#destSearch").addEventListener("input",function(){var q=this.value.trim();clearTimeout(searchTm);if(!q){renderDests("");return}searchTm=setTimeout(function(){renderDests(q)},450)});
+$("#pickDest").addEventListener("click",function(){pendingDest=null;$("#confirmBar").hidden=true});
 
+
+/* ---------- destination / pickup map (same OSM tiles) ---------- */
+var DM=null,pkM=null,dsM=null,pendingDest=null,BOX=[[29.7,30.8],[30.3,31.7]];
+function inBox(la,lo){return la>=BOX[0][0]&&la<=BOX[1][0]&&lo>=BOX[0][1]&&lo<=BOX[1][1]}
+function setLbl(t){$$(".fromLbl").forEach(function(e){e.textContent=t})}
+function initDMap(){
+  if(typeof L==="undefined"||!document.getElementById("dmap"))return;
+  if(DM){setTimeout(function(){DM.invalidateSize()},350);return}
+  DM=L.map("dmap",{zoomControl:true,attributionControl:true}).setView([PICK.lat,PICK.lon],14);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(DM);
+  pkM=L.marker([PICK.lat,PICK.lon],{draggable:true,icon:L.divIcon({className:"",html:'<div class="pkdot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(DM);
+  pkM.on("dragend",function(){var p=pkM.getLatLng();setPickup(p.lat,p.lng)});
+  DM.on("click",function(e){setPickup(e.latlng.lat,e.latlng.lng)});
+  setTimeout(function(){DM.invalidateSize()},350);
+}
+var revSeq=0;
+function setPickup(la,lo,gps){
+  if(!inBox(la,lo)){toast("المكان ده برا القاهرة والجيزة");if(pkM)pkM.setLatLng([PICK.lat,PICK.lon]);return}
+  PICK.lat=la;PICK.lon=lo;PICK.label="موقع على الخريطة";setLbl("بجيب العنوان...");
+  if(pkM)pkM.setLatLng([la,lo]);if(gps&&DM)DM.setView([la,lo],16);
+  var my=++revSeq,ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},6000);
+  fetch("https://photon.komoot.io/reverse?lat="+la+"&lon="+lo,{signal:ctl.signal}).then(function(r){return r.json()}).then(function(j){clearTimeout(to);if(my!==revSeq)return;
+    var p=j.features&&j.features[0]&&j.features[0].properties||{},t=[p.name||p.street,p.district,p.city].filter(Boolean).join("، ");PICK.label=t||"موقع على الخريطة";setLbl(PICK.label)})
+  .catch(function(){clearTimeout(to);if(my!==revSeq)return;setLbl(PICK.label)});
+  if(pendingDest)showRoutePreview();
+}
+function showRoutePreview(){if(!DM||!pendingDest)return;DM.fitBounds([[PICK.lat,PICK.lon],[pendingDest.lat,pendingDest.lon]],{padding:[30,30],maxZoom:16})}
+function preview(d){
+  pendingDest=d;initDMap();
+  setTimeout(function(){
+    if(dsM)DM.removeLayer(dsM);
+    dsM=L.marker([d.lat,d.lon],{icon:L.divIcon({className:"",html:'<div class="dstdot"></div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(DM);
+    showRoutePreview();DM.invalidateSize();
+    $("#cbName").textContent=d.n;$("#confirmBar").hidden=false;
+    $("#confirmBar").scrollIntoView({block:"nearest",behavior:"smooth"});
+  },120);
+}
+$("#cbOk").addEventListener("click",function(){if(pendingDest)choose(pendingDest)});
+$("#useLoc").addEventListener("click",function(){
+  if(!navigator.geolocation){toast("المتصفح مش بيدعم تحديد الموقع");return}
+  toast("بحدد موقعك...");
+  navigator.geolocation.getCurrentPosition(function(pos){setPickup(pos.coords.latitude,pos.coords.longitude,true)},function(err){
+    toast(err&&err.code===1?"مفيش إذن للموقع. اسمحله من إعدادات المتصفح أو حدد على الخريطة":"مقدرتش أحدد موقعك. حدد على الخريطة")},{enableHighAccuracy:true,timeout:10000,maximumAge:0})});
+function fromText(){return PICK.label+" ["+PICK.lat.toFixed(4)+","+PICK.lon.toFixed(4)+"]"}
 /* ---------- fare ---------- */
 function pickFare(){
   var d=state.dest;
@@ -559,7 +611,7 @@ var searchStart=0,searchT;
 $("#requestBtn").addEventListener("click",function(){
   var d=state.dest;if(!d){toast("اختار وجهتك الأول");return}
   if(!state.rg){toast("اختار راكب أو راكبة الأول");return}
-  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:state.from,to:d.n,fare:d.fare,rg:state.rg,vehicle:state.veh})}).catch(function(){})}catch(e){}
+  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({a:"ride",phone:state.phone,from:fromText(),to:d.n,fare:d.fare,rg:state.rg,vehicle:state.veh})}).catch(function(){})}catch(e){}
   $("#searchTo").textContent=d.n;$("#searchFare").textContent=d.fare+" جنيه";
   show("s-search");searchStart=Date.now();clearInterval(searchT);
   searchT=setInterval(function(){
