@@ -77,8 +77,8 @@ h3{font-size:16px;font-weight:700}
 @keyframes rg{from{transform:scale(.35);opacity:.85}to{transform:scale(1);opacity:0}}
 .tmr{font-size:13px;color:var(--t3);font-weight:700;direction:ltr}
 .stars{display:flex;gap:10px;justify-content:center;direction:ltr;margin:6px 0}
-.stars svg{width:38px;height:38px;fill:var(--s3);cursor:pointer;transition:fill .15s,transform .15s}
-.stars svg.on{fill:var(--y);transform:scale(1.05)}
+.stars svg{width:44px;height:44px;color:var(--s3);fill:var(--s3);cursor:pointer;transition:color .15s,fill .15s,transform .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.stars svg.on{color:var(--y);fill:var(--y);transform:scale(1.05)}
 .dots{display:flex;gap:6px;justify-content:center}
 .dots i{width:7px;height:7px;border-radius:4px;background:var(--dv)}
 .dots i.on{width:22px;background:var(--y)}
@@ -507,7 +507,7 @@ var DESTS=[
   {n:"مصر الجديدة — الحجاز",a:"مصر الجديدة",km:12.6,min:27,fare:107},
   {n:"المقطم — الهضبة الوسطى",a:"المقطم",km:9.8,min:21,fare:84}
 ];
-var APP_V="v2026-12-01.4";var PICK=state.pick,searchSeq=0,searchTm=0,searchMode="dest";
+var APP_V="v2026-12-01.5";var PICK=state.pick,searchSeq=0,searchTm=0,searchMode="dest";
 function addItem(list,d){
   var el=document.createElement("div");el.className="li";
   var ic=document.createElement("div");ic.className="ic2";ic.innerHTML='<svg><use href="#pin"/></svg>';
